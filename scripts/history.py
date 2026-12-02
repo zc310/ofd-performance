@@ -192,15 +192,15 @@ def comparison_key(raw, environment, config):
         "affinity_cpus": environment["affinity_cpus"], "os": environment["os"],
         "arch": environment["arch"], "gogc": environment["gogc"], "gomemlimit": environment["gomemlimit"],
         "cgo": environment["go_env"]["CGO_ENABLED"], "goamd64": environment["go_env"]["GOAMD64"],
-        "runner": environment["runner"], "kernel": environment["kernel"],
+        "runner": environment["runner"],
         "go_flags": environment["go_env"]["GOFLAGS"], "go_experiment": environment["go_env"]["GOEXPERIMENT"],
         "limits": environment["limits"],
     }
 
 
 def display_group(comparison):
-    """忽略旧历史中的测量口径和样本清单，按共同环境重组趋势。"""
-    key = {name: value for name, value in comparison.items() if name not in ("method", "samples", "go")}
+    """忽略旧历史中的测量口径、样本清单和内核版本，按共同环境重组趋势。"""
+    key = {name: value for name, value in comparison.items() if name not in ("method", "samples", "go", "kernel")}
     return digest(json.dumps(key, sort_keys=True).encode())
 
 

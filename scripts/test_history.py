@@ -87,7 +87,7 @@ class HistoryTests(unittest.TestCase):
 
     def test_environment_changes_split_comparison_groups(self):
         baseline = history.comparison_key(self.raw, self.environment, self.config)
-        for field in ("cpu", "os", "kernel", "affinity_cpus", "font_manifest", "limits"):
+        for field in ("cpu", "os", "affinity_cpus", "font_manifest", "limits"):
             environment = copy.deepcopy(self.environment)
             environment[field] = "changed"
             self.assertNotEqual(baseline, history.comparison_key(self.raw, environment, self.config))
@@ -104,6 +104,22 @@ class HistoryTests(unittest.TestCase):
         fewer_samples = copy.deepcopy(self.raw)
         fewer_samples["samples"] = fewer_samples["samples"][:-2]
         self.assertEqual(baseline, history.comparison_key(fewer_samples, self.environment, self.config))
+
+    def test_kernel_versions_share_group_in_new_and_legacy_records(self):
+        first = copy.deepcopy(self.environment)
+        first["cpu"] = "INTEL(R) XEON(R) PLATINUM 8573C"
+        first["kernel"] = "7.0.0-1020-azure"
+        second = copy.deepcopy(first)
+        second["kernel"] = "7.0.0-1017-azure"
+        first_key = history.comparison_key(self.raw, first, self.config)
+        second_key = history.comparison_key(self.raw, second, self.config)
+        self.assertEqual(first_key, second_key)
+        legacy_first = dict(first_key, kernel=first["kernel"])
+        legacy_second = dict(second_key, kernel=second["kernel"])
+        self.assertEqual(history.display_group(legacy_first), history.display_group(legacy_second))
+        self.assertEqual(history.display_group(first_key), history.display_group(legacy_first))
+        second_key["cpu"] = "Different CPU"
+        self.assertNotEqual(history.display_group(first_key), history.display_group(second_key))
 
     def test_display_group_joins_legacy_records_with_different_method_and_samples(self):
         record = self.record()
