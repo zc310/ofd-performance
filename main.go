@@ -102,7 +102,7 @@ func runChild(input, operation, artifact string) error {
 		}
 		data = buffer.Bytes()
 	case "pdf":
-		if err := converter.PDF(ctx, input, &buffer, converter.DPI(150), converter.BgColor(color.White), converter.PDFParallel(false)); err != nil {
+		if err := converter.PDF(ctx, input, &buffer, converter.DPI(150), converter.BgColor(color.White)); err != nil {
 			return err
 		}
 		data = buffer.Bytes()
