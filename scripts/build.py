@@ -76,7 +76,9 @@ def build(ofd_dir, output, canvas_dir=None, ofd_ref="local", run_tests=False):
         }
         Path(str(output) + ".build.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         # 记录实际选中的模块；Go 的 build info 也保留在二进制中。
-        print(run("go", "list", "-m", "-f", "{{.Path}} => {{.Dir}}", "github.com/zc310/ofd", "github.com/zc310/canvas", cwd=ROOT, env=environment))
+        selected = run("go", "list", "-m", "-f", "{{.Path}} => {{.Dir}}", "all", cwd=ROOT, env=environment)
+        print("\n".join(line for line in selected.splitlines()
+                        if line.split(" => ", 1)[0] in ("github.com/zc310/ofd", "github.com/zc310/canvas")))
 
 
 def main():
